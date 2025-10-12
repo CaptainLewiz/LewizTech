@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Potato PC Performance Boost Script</title>
+    <!-- Load Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the performance script section */
+        /* Applying console-like styling directly to the textarea */
+        #script-content {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background-color: #1f2937; /* Dark gray background */
+            color: #10b981; /* Green text for "code vibe" */
+            border: 2px solid #374151;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            resize: none;
+            line-height: 1.25;
+            min-height: 400px;
+        }
+        .text-inter {
+            font-family: 'Inter', sans-serif;
+        }
+        .main-bg {
+            background: linear-gradient(135deg, #1f2937 0%, #0f172a 100%);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'accent-green': '#10b981',
+                        'dark-bg': '#0f172a',
+                    }
+                }
+            }
+        }
+
+        // --- Utility function for Base64 encoding/decoding (kept for framework consistency) ---
+        function base64ToArrayBuffer(base64) {
+            const binary_string = window.atob(base64);
+            const len = binary_string.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary_string.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        /**
+         * Copies the script content to the clipboard and shows a confirmation message.
+         */
+        function copyScript() {
+            const scriptElement = document.getElementById('script-content');
+            
+            // Check if document.execCommand('copy') is available
+            if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
+                scriptElement.select();
+                try {
+                    document.execCommand('copy');
+                    showFeedback('Script text copied! Paste into Notepad.', 'bg-accent-green');
+                } catch (err) {
+                    fallbackCopy(scriptElement.value);
+                }
+            } else {
+                // Fallback for environments where execCommand is restricted
+                fallbackCopy(scriptElement.value);
+            }
+        }
+
+        /**
+         * Fallback copy mechanism.
+         * @param {string} text - The text to copy.
+         */
+        function fallbackCopy(text) {
+             const tempTextArea = document.createElement('textarea');
+             tempTextArea.value = text;
+             document.body.appendChild(tempTextArea);
+             tempTextArea.select();
+             try {
+                document.execCommand('copy');
+                showFeedback('Script text copied (Fallback)! Paste into Notepad.', 'bg-accent-green');
+            } catch (err) {
+                showFeedback('Could not copy. Please manually select all text and use Ctrl+C.', 'bg-red-500');
+            } finally {
+                document.body.removeChild(tempTextArea);
+            }
+        }
+
+        /**
+         * Downloads the script content as a .bat file.
+         */
+        function downloadScript() {
+            const scriptContent = document.getElementById('script-content').value;
+            const filename = 'boost.bat';
+            
+            // Create a Blob containing the script content
+            const blob = new Blob([scriptContent], { type: 'text/plain' });
+            
+            // Create a temporary link element
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            
+            // Append link to the body, click it, and remove it
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showFeedback('Downloading boost.bat...', 'bg-blue-600');
+        }
+
+        /**
+         * Displays a temporary feedback message to the user.
+         * @param {string} message - The message to display.
+         * @param {string} colorClass - Tailwind background color class.
+         */
+        function showFeedback(message, colorClass) {
+            const feedback = document.getElementById('feedback-message');
+            feedback.textContent = message;
+            feedback.className = `fixed bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-xl shadow-lg transition-opacity duration-300 z-50 ${colorClass} text-white text-inter`;
+            feedback.style.opacity = '1';
+
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+            }, 3000);
+        }
+
+    </script>
+</head>
+<body class="main-bg min-h-screen p-4 md:p-8 text-white text-inter">
+
+    <!-- Feedback Message Container (Hidden by default) -->
+    <div id="feedback-message" class="opacity-0 transition-opacity duration-300"></div>
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Header Section -->
+        <header class="text-center py-6 md:py-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-accent-green leading-tight">
+                Potato PC Boost Script 🥔🚀
+            </h1>
+            <p class="mt-3 text-lg md:text-xl text-gray-300">
+                Instantly clean and optimize Windows for Maximum Gaming FPS.
+            </p>
+        </header>
+
+        <!-- Warning and Instructions -->
+        <div class="bg-red-900/40 p-5 rounded-xl border border-red-700/60 shadow-xl mb-8">
+            <h2 class="text-2xl font-bold text-red-400 mb-3">⚠️ Critical Instructions & Warning</h2>
+            <ul class="list-disc list-inside space-y-2 text-gray-200">
+                <li><strong class="text-white">RUN AS ADMINISTRATOR:</strong> The script will only work if you right-click the `.bat` file and select **"Run as administrator."**</li>
+                <li><strong class="text-white">CREATE A RESTORE POINT:</strong> Before running ANY system script, always create a Windows Restore Point.</li>
+                <li><strong class="text-white">READ THE SCRIPT:</strong> You will be prompted to confirm each major action.</li>
+                <li><strong class="text-white">FLUSH DNS NOTE:</strong> This will temporarily stop your network for a few seconds.</li>
+            </ul>
+        </div>
+        
+        <!-- Script Content Area -->
+        <section class="mb-8">
+            <h2 class="text-3xl font-bold mb-4 text-white">1. Get the Optimization Code</h2>
+            
+            <div class="relative">
+                <textarea id="script-content" readonly class="w-full p-4 rounded-xl shadow-inner focus:outline-none focus:ring-2 focus:ring-accent-green" rows="20">
+@echo off
+setlocal
+
+:: =========================================================
+:: POTATO PC GAME BOOST SCRIPT
+:: RUN THIS FILE AS ADMINISTRATOR
+:: =========================================================
+
+title Potato PC Performance Booster (Admin Required)
+color 0B
+echo.
+echo ========================================================
+echo        WELCOME TO THE POTATO PC GAME BOOSTER!
+echo ========================================================
+echo.
+echo This script performs common system and network optimizations.
+echo *** YOU MUST RUN THIS AS ADMINISTRATOR! ***
+echo.
+choice /C YN /M "Ready to begin optimization? (Y/N)"
+if errorlevel 2 goto end
+
+:: ---------------------------------------------------------
+:: 1. CLEANUP SYSTEM JUNK
+:: ---------------------------------------------------------
+echo.
+echo [1/6] Cleaning up temporary and junk files...
+choice /C YN /M "Clean junk files? (Y/N)"
+if errorlevel 2 goto skip_cleanup
+    del /q /f /s "%TEMP%\*.*"
+    del /q /f /s "C:\Windows\Temp\*.*"
+    REM Clears Recycle Bin (User confirmation highly advised in the YouTube video!)
+    echo Y | powercfg /SETACVALUEINDEX SCHEME_CURRENT SUB_NONE 90959022-d7ac-4105-a370-bc5727932c0d 0
+    echo Y | powercfg /SETDCVALUEINDEX SCHEME_CURRENT SUB_NONE 90959022-d7ac-4105-a370-bc5727932c0d 0
+    rd /s /q C:\$Recycle.bin >nul 2>&1
+    echo Temporary files cleared.
+:skip_cleanup
+
+:: ---------------------------------------------------------
+:: 2. NETWORK OPTIMIZATION (DNS Flush and Reset)
+:: ---------------------------------------------------------
+echo.
+echo [2/6] Flushing DNS and resetting IP stack... (May briefly disconnect network)
+choice /C YN /M "Perform network reset? (Y/N)"
+if errorlevel 2 goto skip_network
+    ipconfig /flushdns
+    netsh int ip reset
+    netsh winsock reset
+    echo Network settings reset successfully.
+:skip_network
+
+:: ---------------------------------------------------------
+:: 3. STOP/DISABLE NON-ESSENTIAL SERVICES (High Impact)
+:: ---------------------------------------------------------
+echo.
+echo [3/6] Stopping high-impact non-essential background services (SysMain, Search, etc.).
+choice /C YN /M "Stop useless services? (Y/N)"
+if errorlevel 2 goto skip_services
+    :: Stops Superfetch/SysMain (can free up RAM/disk access)
+    net stop "SysMain" >nul 2>&1
+    sc config "SysMain" start= disabled >nul 2>&1
+    :: Stops Windows Search (resource heavy indexer)
+    net stop "WSearch" >nul 2>&1
+    sc config "WSearch" start= disabled >nul 2>&1
+    :: Stops Diagnostic Tracking/Telemetry
+    net stop "DiagTrack" >nul 2>&1
+    sc config "DiagTrack" start= disabled >nul 2>&1
+    echo Services disabled/stopped. Restart to ensure all changes apply.
+:skip_services
+
+:: ---------------------------------------------------------
+:: 4. SET HIGH PERFORMANCE POWER PLAN
+:: ---------------------------------------------------------
+echo.
+echo [4/6] Setting Power Plan to 'High Performance' (Best for gaming/FPS).
+choice /C YN /M "Set Power Plan to High Performance? (Y/N)"
+if errorlevel 2 goto skip_power
+    :: The GUID for High Performance is 8c5e7fd1-a8b0-4560-9111-739cd9504595
+    powercfg /setactive 8c5e7fd1-a8b0-4560-9111-739cd9504595
+    echo Power plan set to High Performance.
+:skip_power
+
+:: ---------------------------------------------------------
+:: 5. ADJUST FOR BEST VISUAL PERFORMANCE (Registry Tweak)
+:: ---------------------------------------------------------
+echo.
+echo [5/6] Applying registry tweak to prioritize Visual Performance.
+choice /C YN /M "Adjust Visual Effects for best performance? (Y/N)"
+if errorlevel 2 goto skip_visual
+    :: This registry path controls the "Adjust for best performance" setting
+    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" /v "VisualFXSetting" /t REG_DWORD /d 2 /f
+    echo Visual effects set to prioritize performance.
+:skip_visual
+
+:: ---------------------------------------------------------
+:: 6. FINAL MESSAGE
+:: ---------------------------------------------------------
+echo.
+echo [6/6] Optimization Complete!
+echo You may need to RESTART your PC for all changes to take full effect.
+echo Check the full guide on YouTube for manual steps (Virtual Memory, etc.)
+echo.
+echo ========================================================
+:end
+echo Press any key to exit...
+pause >nul
+endlocal
+        </textarea>
+            </div>
+
+            <!-- Download and Copy Buttons -->
+            <div class="mt-4 flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
+                <button onclick="downloadScript()" class="flex-1 flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-lg ring-2 ring-blue-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L10 11.586l2.293-2.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Download boost.bat File
+                </button>
+                <button onclick="copyScript()" class="flex-1 flex items-center justify-center bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M7 9a2 2 0 012-2h6a2 2 0 012 2v6a2 2 0 01-2 2H9a2 2 0 01-2-2V9z" />
+                        <path d="M5 3a2 2 0 00-2 2v6a2 2 0 002 2V5h8a2 2 0 00-2-2H5z" />
+                    </svg>
+                    Copy Script Text
+                </button>
+            </div>
+        </section>
+
+        <!-- Step-by-Step Guide -->
+        <section class="mb-8">
+            <h2 class="text-3xl font-bold mb-4 text-white">2. Save and Run the Script</h2>
+            <ol class="space-y-4 text-gray-300">
+                <li class="bg-gray-800/50 p-4 rounded-xl shadow-md">
+                    <strong class="text-accent-green text-xl block mb-1">Option A: Automatic Download (Recommended)</strong>
+                    <p>Click the **"Download boost.bat File"** button above. The file will save directly to your Downloads folder, ready for the next step.</p>
+                </li>
+                <li class="bg-gray-800/50 p-4 rounded-xl shadow-md">
+                    <strong class="text-accent-green text-xl block mb-1">Option B: Manual Save (.bat)</strong>
+                    <p>If the download button fails, copy the script text, paste it into Notepad, and save the file as **`boost.bat`** (remembering to change the "Save as type" to `All Files (*.*)`).</p>
+                </li>
+                <li class="bg-gray-800/50 p-4 rounded-xl shadow-md">
+                    <strong class="text-accent-green text-xl block mb-1">Final Step: Execute (Admin Required)</strong>
+                    <p>Find the new **`boost.bat`** file. **RIGHT-CLICK** it and select **"Run as administrator."** Follow the on-screen prompts (Type `Y` and press Enter to confirm each action).</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Manual Tweak Advice -->
+        <section class="mb-8 p-6 bg-gray-900/50 rounded-xl shadow-xl border border-gray-700">
+            <h2 class="text-3xl font-bold mb-4 text-white">3. Essential Manual Tweaks</h2>
+            <p class="text-lg text-gray-300 mb-4">The script handles most of the heavy lifting, but these two settings require a few clicks and offer massive FPS gains on potato PCs.</p>
+
+            <!-- Virtual Memory Section -->
+            <div class="mb-6">
+                <h3 class="text-2xl font-semibold text-accent-green mb-2">Virtual Memory (Paging File) Setup</h3>
+                <p class="text-gray-400 mb-3">This is crucial if you have 8GB of RAM or less. It uses a portion of your SSD/HDD as extra RAM. The system file size should be $1.5 \times$ to $4 \times$ your installed RAM.</p>
+                <ul class="list-disc list-inside space-y-2 text-gray-300">
+                    <li>**If you have 4 GB RAM:** Set Initial Size to $6144 \text{ MB}$ ($4 \text{GB} \times 1.5$) and Maximum Size to $16384 \text{ MB}$ ($4 \text{GB} \times 4$).</li>
+                    <li>**If you have 8 GB RAM:** Set Initial Size to $12288 \text{ MB}$ ($8 \text{GB} \times 1.5$) and Maximum Size to $32768 \text{ MB}$ ($8 \text{GB} \times 4$).</li>
+                    <li><a href="#" class="text-blue-400 hover:text-blue-300 underline" onclick="showFeedback('Check the full YouTube video for detailed step-by-step instructions on setting Virtual Memory!', 'bg-blue-600'); return false;">(Link to the relevant part of the YouTube video!)</a></li>
+                </ul>
+            </div>
+
+            <!-- Power Plan Note (For your own use) -->
+            <div>
+                <h3 class="text-2xl font-semibold text-accent-green mb-2">Power Plan (Laptop Battery Note)</h3>
+                <p class="text-gray-400 mb-3">The script forces **High Performance** mode when you run it. As mentioned in the video:</p>
+                <ul class="list-disc list-inside space-y-2 text-gray-300">
+                    <li>If you are worried about your **laptop battery life** running down too fast, you can manually switch back to a Balanced plan when not gaming.</li>
+                    <li>The script automatically sets the plan, but you can always change it in Windows Power & Sleep Settings.</li>
+                </ul>
+            </div>
+        </section>
+        
+        <footer class="text-center mt-12 text-gray-500 text-sm border-t border-gray-700 pt-6">
+            <p>Made with 💚 for the Potato PC Gaming Community.</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
